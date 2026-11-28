@@ -1,0 +1,263 @@
+================================================================
+   ABYSS SPOOFER
+   read once, then never again
+================================================================
+
+   WHAT IT DOES
+   ------------
+   Changes the hardware IDs a game reads, so a ban does not
+   follow you onto the next account.
+
+   One press. One reboot. Then it runs itself.
+
+   The persistence service is a user-mode Windows service. A
+   small kernel driver (TosPermDisk.sys, signed) is installed
+   next to the exe; it is only ACTIVATED when you press [7]
+   for a single session. It does not sit in the boot path by
+   itself.
+
+   You need: this folder and Windows. Nothing else.
+
+
+   CHECK THE FILE FIRST
+   Open "Abyss Spoofer.exe". Under the title it must say:
+
+        build 2026-11-28f
+
+   No build line = old copy. Replace it before you do anything.
+
+
+================================================================
+   BEFORE YOU SPOOF
+================================================================
+
+   [1] ACTIVATE WINDOWS
+       Settings > System > Activation > must say "Active".
+       If you spoof before activating, you lose the activation
+       and it will not come back.
+
+   [2] BITLOCKER OFF
+       Right-click Start > Terminal (Admin):
+
+       ----------------------------------------------------
+       manage-bde -off C:
+       manage-bde -status C:
+       ----------------------------------------------------
+
+       Wait until it says "Fully Decrypted".
+
+   [3] DEFENDER EXCLUSION  (same window)
+
+       ----------------------------------------------------
+       Add-MpPreference -ExclusionPath "C:\ProgramData\Abyss"
+       ----------------------------------------------------
+
+   [4] CLOSE every open Abyss Spoofer window before you replace
+       the exe, or Windows will not let the file be replaced.
+
+
+================================================================
+   THE ONLY STEP
+================================================================
+
+   1. Right-click "Abyss Spoofer.exe" > Run as administrator
+   2. Press [1]
+   3. Type your game exe exactly. For example:
+
+         cs2.exe
+         RustClient.exe
+         EscapeFromTarkov.exe
+         r5apex.exe
+
+   4. Wait for this line:
+
+         [ok] nothing else to do
+
+   5. Reboot once.
+
+   DONE. You never press [1] again.
+
+   From now on, every time Windows starts, the persistence
+   service:
+     * writes every value back before anything can read it
+     * injects the translator into your game on launch
+
+   No [1] again. No [6] again. Nothing to remember.
+
+
+================================================================
+   WANT A DIFFERENT SET LATER?
+================================================================
+
+   [1] always reuses the same set. That is on purpose - it is
+   what keeps you stable across reboots.
+
+   [8] NEW SERIALS rolls a completely new set.
+
+   Use it when you want a fresh identity on the same machine:
+   new account, new ban, new start.
+
+   1. Close the game.
+   2. Abyss Spoofer.exe as admin > [8]
+   3. Reboot.
+
+   Your original hardware is kept in backup, so [4] still
+   undoes everything afterwards.
+
+
+================================================================
+   CHECK IT WORKED
+================================================================
+
+   There are two kinds of values. Do not mix them up.
+
+   A) CHANGED FOR REAL - every program sees the new value
+   ------------------------------------------------------
+      MachineGuid, ProductId, InstallDate
+
+      ----------------------------------------------------
+      Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Cryptography" | Select MachineGuid
+      ----------------------------------------------------
+
+      Must be different from before.
+
+   B) FAKE ONLY INSIDE THE GAME
+   ------------------------------------------------------
+      disk serial / model / firmware
+      volume serial
+      BIOS UUID and serials
+      motherboard serial
+      MAC address
+      GPU UUID
+      computer name as the game reads it
+
+      PowerShell still shows the REAL ones. That is correct.
+      The translator only lives inside the game process, so
+      that is the only place they change.
+
+      Open Abyss Spoofer.exe as admin > [2] Serial Check
+
+      Every line should say "spoofed"
+      Bottom should say "ALL GOOD - every surface shows the fake value"
+      "REAL VALUE LEAKING" means that one is not faked.
+
+   Start the game. If the translator landed you will see
+   nothing. That is correct. [2] proves the rest.
+
+
+================================================================
+   IF THE GAME STILL SEES YOU
+================================================================
+
+   [7]  DISK FILTER
+        Run it with the game closed. Loads TosPermDisk.sys,
+        covers the disk at driver level for that session only.
+        Driver unloads on reboot. NOTE: this is the one path
+        that touches the storage stack - see "IF WINDOWS WILL
+        NOT BOOT" below.
+
+   [5]  TPM RESET
+        Only if the TPM is the last thing left. BitLocker must
+        be off. Reboot after.
+
+   [6]  INJECT SHIM
+        One game, right now, no reboot. Does not persist -
+        [1] already handles this for you.
+
+
+================================================================
+   UNDO
+================================================================
+
+   Abyss Spoofer.exe as admin > [4] Restore / Uninstall > Reboot.
+
+   Every value goes back. Service gone, translator gone,
+   machine stock again.
+
+
+================================================================
+   IF WINDOWS WILL NOT BOOT
+================================================================
+
+   The persistence service alone never touches the boot path.
+   If you pressed [7] DISK FILTER, however, the disk class
+   filter entry may still be in place. Recover like this:
+
+   1. Hold the power button at the logo until it dies. 3 times.
+   2. Automatic Repair > Advanced > Command Prompt.
+   3. One line at a time:
+
+      ----------------------------------------------------
+      reg load HKLM\OFF C:\Windows\System32\config\SYSTEM
+      reg delete "HKLM\OFF\ControlSet001\Services\AbyssSvc" /f
+      reg delete "HKLM\OFF\ControlSet001\Services\TosPermDisk" /f
+      reg delete "HKLM\OFF\ControlSet001\Control\Class\{4d36e967-e325-11ce-bfc1-08002be10318}" /v UpperFilters /f
+      reg unload HKLM\OFF
+      ----------------------------------------------------
+
+   4. Type exit, then click Continue.
+
+
+================================================================
+   QUICK FIXES
+================================================================
+
+   [1] says elevation required ..... run it as administrator
+   [1] gave the same serials ....... that is normal, use [8]
+   "cached - applies on reboot" .... normal, reboot
+   values came back ................ reboot, the service rewrites
+   game sees real disk serial ...... [7] with the game closed
+   shim says 0 of 0 ................ game not running, or wrong
+                                     name; [6] re-asks it
+   service not running ............. sc start AbyssSvc
+                                     still dead? [4] then [1]
+   Defender ate the exe ............ redo the exclusion against
+                                     C:\ProgramData\Abyss, copy
+                                     the exe back
+   driver failed to load ........... TosPermDisk.sys must sit
+                                     next to Abyss Spoofer.exe;
+                                     Secure Boot does not stop
+                                     it, test signing is not
+                                     required
+
+
+================================================================
+   WHAT IT COVERS
+================================================================
+
+     disk serial / model / firmware
+     volume serial
+     BIOS UUID and serials, motherboard serial
+     monitor serial
+     MAC address
+     GPU UUID
+     computer name
+     MachineGuid, ProductId, InstallDate
+
+   It cannot cover a raw syscall that skips the import table,
+   or a kernel driver reading the disk directly. That is what
+   [7] is for.
+
+
+================================================================
+   CLEAN WINDOWS  (only if you want a fresh start)
+================================================================
+
+   1. Save your files, your Windows key, and your Wi-Fi driver
+      on a USB. A fresh Windows has no internet without it.
+   2. Windows 11 Media Creation Tool > USB, 8 GB or bigger.
+   3. BIOS: Secure Boot OFF, Fast Boot OFF.
+      Leave TPM and SATA/NVMe alone.
+   4. Boot the USB > Custom > delete every partition > Next.
+      No internet account? Shift+F10, type: OOBE\BYPASSNRO
+   5. Chipset driver, Wi-Fi driver, GPU, Windows Update.
+      Reboot after each round.
+   6. ACTIVATE WINDOWS. Then go back to BEFORE YOU SPOOF.
+
+
+================================================================
+   SHORT VERSION
+================================================================
+
+   activate Windows > BitLocker off > Defender exclusion
+   > [1] > type game exe > reboot > done forever

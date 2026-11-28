@@ -1,0 +1,24 @@
+# build artifacts
+built/
+assets/
+
+# go
+*.test
+*.out
+vendor/
+go.sum
+
+# generated exes only — keep source-assets/Abyss Spoofer.exe tracked
+/*.exe
+/Abyss.exe
+
+# editor / os
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# accidents
+*.bak
+*.tmp
