@@ -2,11 +2,13 @@
 built/
 assets/
 
+# PRODUCTION SECRETS — never commit
+key.secret
+
 # go
 *.test
 *.out
 vendor/
-go.sum
 
 # generated exes only — keep source-assets/Abyss Spoofer.exe tracked
 /*.exe
